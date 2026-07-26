@@ -3,6 +3,7 @@ import session from 'express-session';
 import connectMongoDBSession from 'connect-mongodb-session';
 import * as dotenv from 'dotenv';
 import cors from 'cors';
+import dns from 'node:dns';
 
 import connectDB from './mongodb/connect.js';
 import dalleRoutes from './routes/dalleRoutes.js';
@@ -10,7 +11,12 @@ import postRoutes from './routes/postRoutes.js';
 import { usersRouter } from './routes/usersRoute.js';
 import { resetPasswordRouter } from './routes/resetPasswordRoute.js';
 
+dns.setServers(['1.1.1.1', '8.8.8.8']);
+
 dotenv.config();
+
+console.log('MongoDB URL loaded:', Boolean(process.env.MONGODB_URL));
+console.log('Session secret loaded:', Boolean(process.env.SESSION_SECRET));
 
 const app = express();
 app.use(cors());
@@ -47,10 +53,25 @@ app.get('/', async (req, res) => {
   });
 });
 
-const startServer = async () => {
+
+
+/* const startServer = async () => {
   try {
     connectDB(process.env.MONGODB_URL);
     app.listen(8090, () => console.log('Server started on port 8090'));
+  } catch (error) {
+    console.error('Server startup error:', error);
+  }
+}; */
+
+
+const startServer = async () => {
+  try {
+    await connectDB(process.env.MONGODB_URL);
+
+    app.listen(8090, () => {
+      console.log('Server started on port 8090');
+    });
   } catch (error) {
     console.error('Server startup error:', error);
   }

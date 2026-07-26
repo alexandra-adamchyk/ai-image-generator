@@ -31,7 +31,51 @@ export const TextToImageGenerator = () => {
     setForm({ ...form, prompt: randomPrompt });
   };
 
-  const generateImage = async () => {
+const generateImage = async () => {
+  if (!form.prompt.trim()) {
+    alert('Please provide an appropriate prompt');
+    return;
+  }
+
+  try {
+    setGeneratingImg(true);
+    setShowImage(false);
+
+    console.log('Sending request to:', `${baseURL}/api/v1/dalle`);
+
+    const response = await fetch(`${baseURL}/api/v1/dalle`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        prompt: form.prompt.trim(),
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data?.message || `Request failed: ${response.status}`);
+    }
+
+    setForm((previousForm) => ({
+      ...previousForm,
+      photo: `data:image/png;base64,${data.photo}`,
+    }));
+
+    setShowImage(true);
+  } catch (error) {
+    console.error('Error generating image:', error);
+    alert(error.message || 'Error generating image, please try again.');
+  } finally {
+    setGeneratingImg(false);
+  }
+};
+
+/*   const generateImage = async () => {
+  console.log('Current user:', user);
+  console.log('Base URL:', baseURL);
     try {
       const checkImageNumberResponse = await fetch(
         baseURL + '/api/v1/post/checkImage',
@@ -88,7 +132,7 @@ export const TextToImageGenerator = () => {
     } finally {
       setGeneratingImg(false);
     }
-  };
+  }; */
 
   const handleSubmit = async (e) => {
     e.preventDefault();
