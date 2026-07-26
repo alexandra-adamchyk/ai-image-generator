@@ -32,59 +32,42 @@ export const TextToImageGenerator = () => {
   };
 
   const generateImage = async () => {
+    if (!form.prompt.trim()) {
+      alert('Please provide an appropriate prompt');
+      return;
+    }
+
     try {
-      const checkImageNumberResponse = await fetch(
-        baseURL + '/api/v1/post/checkImage',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            userid: user._id,
-          }),
-        }
-      );
+      setGeneratingImg(true);
+      setShowImage(false);
 
-      if (!checkImageNumberResponse.ok) {
-        throw new Error('Network response was not ok');
+      const response = await fetch(`${baseURL}/api/v1/dalle`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          prompt: form.prompt.trim(),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data?.message || `Request failed: ${response.status}`
+        );
       }
 
-      const checkImageNumber = await checkImageNumberResponse.json();
+      setForm((previousForm) => ({
+        ...previousForm,
+        photo: `data:image/png;base64,${data.photo}`,
+      }));
 
-      console.log('Response from server:', checkImageNumber);
-
-      if (checkImageNumber === false) {
-        if (form.prompt) {
-          setGeneratingImg(true);
-          setShowImage(false);
-
-          const response = await fetch(baseURL + '/api/v1/dalle', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              prompt: form.prompt,
-            }),
-          });
-
-          if (!response.ok) {
-            throw new Error('Network response was not ok');
-          }
-
-          const data = await response.json();
-          setForm({ ...form, photo: `data:image/jpeg;base64,${data.photo}` });
-          setShowImage(true);
-        } else {
-          alert('Please provide an appropriate prompt');
-        }
-      } else {
-        setImageLimitExceeded(true);
-      }
+      setShowImage(true);
     } catch (error) {
       console.error('Error generating image:', error);
-      alert('Error generating image, please try again.');
+      alert(error.message || 'Error generating image, please try again.');
     } finally {
       setGeneratingImg(false);
     }
