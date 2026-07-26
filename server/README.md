@@ -39,8 +39,8 @@ The server follows an MVC (Model-View-Controller) architecture, with routing log
 
 1. **Image Generation (DALL-E)**
 
-   - `GET /api/v1/dalle`: Returns a welcome message.
-   - `POST /api/v1/dalle`: Generates an image based on the provided prompt.
+   - `GET /api/v1/images`: Returns a welcome message.
+   - `POST /api/v1/images`: Generates an image based on the provided prompt.
 
 2. **Post Management**
 

@@ -31,33 +31,33 @@ export const TextToImageGenerator = () => {
     setForm({ ...form, prompt: randomPrompt });
   };
 
-  const generateImage = async () => {
-    if (!form.prompt.trim()) {
-      alert('Please provide an appropriate prompt');
-      return;
+const generateImage = async () => {
+  if (!form.prompt.trim()) {
+    alert('Please provide an appropriate prompt');
+    return;
+  }
+
+  try {
+    setGeneratingImg(true);
+    setShowImage(false);
+
+    console.log('Sending request to:', `${baseURL}/api/v1/images`);
+
+    const response = await fetch(`${baseURL}/api/v1/images`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        prompt: form.prompt.trim(),
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data?.message || `Request failed: ${response.status}`);
     }
-
-    try {
-      setGeneratingImg(true);
-      setShowImage(false);
-
-      const response = await fetch(`${baseURL}/api/v1/dalle`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          prompt: form.prompt.trim(),
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data?.message || `Request failed: ${response.status}`
-        );
-      }
 
       setForm((previousForm) => ({
         ...previousForm,

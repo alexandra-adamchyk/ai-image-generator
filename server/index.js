@@ -6,7 +6,7 @@ import cors from 'cors';
 import dns from 'node:dns';
 
 import connectDB from './mongodb/connect.js';
-import dalleRoutes from './routes/dalleRoutes.js';
+import imageGenerationRoutes from './routes/imageGenerationRoutes.js';
 import postRoutes from './routes/postRoutes.js';
 import { usersRouter } from './routes/usersRoute.js';
 import { resetPasswordRouter } from './routes/resetPasswordRoute.js';
@@ -40,7 +40,7 @@ app.use(
 );
 
 app.use('/api/v1/post', postRoutes);
-app.use('/api/v1/dalle', dalleRoutes);
+app.use('/api/v1/images', imageGenerationRoutes);
 app.use('/api/v1/user', usersRouter);
 app.use('/api/v1/reset-password', resetPasswordRouter);
 
