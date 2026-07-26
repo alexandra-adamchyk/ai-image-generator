@@ -3,12 +3,15 @@ import session from 'express-session';
 import connectMongoDBSession from 'connect-mongodb-session';
 import * as dotenv from 'dotenv';
 import cors from 'cors';
+import dns from 'node:dns';
 
 import connectDB from './mongodb/connect.js';
 import dalleRoutes from './routes/dalleRoutes.js';
 import postRoutes from './routes/postRoutes.js';
 import { usersRouter } from './routes/usersRoute.js';
 import { resetPasswordRouter } from './routes/resetPasswordRoute.js';
+
+dns.setServers(['1.1.1.1', '8.8.8.8']);
 
 dotenv.config();
 
@@ -49,8 +52,11 @@ app.get('/', async (req, res) => {
 
 const startServer = async () => {
   try {
-    connectDB(process.env.MONGODB_URL);
-    app.listen(8090, () => console.log('Server started on port 8090'));
+    await connectDB(process.env.MONGODB_URL);
+
+    app.listen(8090, () => {
+      console.log('Server started on port 8090');
+    });
   } catch (error) {
     console.error('Server startup error:', error);
   }
