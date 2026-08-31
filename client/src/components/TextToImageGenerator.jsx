@@ -61,7 +61,7 @@ const generateImage = async () => {
 
       setForm((previousForm) => ({
         ...previousForm,
-        photo: `data:image/png;base64,${data.photo}`,
+        photo: `data:image/jpeg;base64,${data.photo}`,
       }));
 
       setShowImage(true);
