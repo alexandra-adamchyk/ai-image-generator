@@ -1,6 +1,3 @@
-const baseURL =
-  process.env.NODE_ENV === 'production'
-    ? 'https://image-aigenerator-server.onrender.com'
-    : 'http://localhost:8090';
+const baseURL = 'https://ai-image-generator-t2qh.onrender.com';
 
 export default baseURL;
